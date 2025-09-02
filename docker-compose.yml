@@ -1,0 +1,57 @@
+services:
+  productos-db:
+    image: postgres:15
+    container_name: productos-db
+    environment:
+      POSTGRES_DB: productos_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5433:5432"
+    volumes:
+      - productos_data:/var/lib/postgresql/data
+
+  productos-ms:
+    build:
+      context: ./productos
+    container_name: productos-ms
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://productos-db:5432/productos_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+    ports:
+      - "8080:8080"
+    depends_on:
+      - productos-db
+
+  ordenes-db:
+    image: postgres:15
+    container_name: ordenes-db
+    environment:
+      POSTGRES_DB: ordenes_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5434:5432"
+    volumes:
+      - ordenes_data:/var/lib/postgresql/data
+
+  ordenes-ms:
+    build:
+      context: ./ordenes
+    container_name: ordenes-ms
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ordenes-db:5432/ordenes_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+      PRODUCTOS_SERVICE_URL_DOCKER: http://productos-ms:8080
+    ports:
+      - "8085:8085"
+    depends_on:
+      - productos-ms
+      - ordenes-db
+
+volumes:
+  productos_data:
+  ordenes_data:
+
